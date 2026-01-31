@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตะกร้าสินค้า - Hip Hop Store</title>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&family=Outfit:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        :root {
+            --primary: #e91e63;
+            --secondary: #2196F3;
+            --bg-dark: #050505;
+            --glass: rgba(20, 20, 20, 0.7);
+            --border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--bg-dark);
+            color: #fff;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            background-image: 
+                linear-gradient(rgba(5, 5, 5, 0.92), rgba(5, 5, 5, 0.92)),
+                linear-gradient(90deg, rgba(233, 30, 99, 0.15) 1px, transparent 1px),
+                linear-gradient(rgba(33, 150, 243, 0.15) 1px, transparent 1px);
+            background-size: 100% 100%, 60px 60px, 60px 60px;
+            animation: moveGrid 20s linear infinite;
+            transform: perspective(500px) rotateX(10deg) scale(1.1);
+        }
+        @keyframes moveGrid {
+            0% { background-position: 0 0, 0 0, 0 0; }
+            100% { background-position: 0 0, 0 60px, 0 60px; }
+        }
+
+        /* Header */
+        header {
+            padding: 20px 40px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        
+        .logo { font-family: 'Outfit'; font-size: 1.5rem; color: #fff; text-decoration: none; }
+        .logo span { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+        
+        .back-link {
+            color: #aaa; text-decoration: none; font-size: 0.9rem;
+            display: flex; align-items: center; gap: 8px;
+            transition: 0.3s;
+        }
+        .back-link:hover { color: #fff; transform: translateX(-5px); }
+
+        /* Main Content */
+        .cart-header { text-align: center; margin: 40px 0 20px; }
+        .cart-header h1 {
+            font-family: 'Outfit'; font-size: 3.5rem; margin: 0;
+            background: linear-gradient(to right, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .cart-header p { color: var(--secondary); margin-top: 5px; letter-spacing: 1px; }
+
+        .container {
+            width: 90%; max-width: 1200px; margin: 0 auto;
+            display: grid; grid-template-columns: 1fr 380px; gap: 30px;
+            padding-bottom: 60px;
+            position: relative;
+        }
+
+        /* Cart Items */
+        .cart-list { display: flex; flex-direction: column; gap: 15px; }
+
+        .cart-item {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex; align-items: center; gap: 20px;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: slideIn 0.5s ease forwards;
+            opacity: 0; transform: translateY(20px);
+        }
+        @keyframes slideIn { to { opacity: 1; transform: translateY(0); } }
+
+        .cart-item:hover {
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(233,30,99,0.05);
+            transform: scale(1.01);
+        }
+
+        .item-img {
+            width: 100px; height: 100px; object-fit: cover;
+            border-radius: 12px; border: 1px solid #333;
+        }
+
+        .item-info { flex: 1; }
+        .item-name { font-weight: 600; font-size: 1.1rem; margin-bottom: 5px; color: #fff; }
+        .item-meta { font-size: 0.85rem; color: #888; display: flex; gap: 10px; }
+        .meta-tag { background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px; }
+        .item-price { color: var(--primary); font-weight: bold; font-size: 1.2rem; margin-top: 8px; }
+
+        .qty-box {
+            display: flex; align-items: center; background: #000;
+            border-radius: 30px; padding: 5px; border: 1px solid #333;
+        }
+        .qty-btn {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: #222; border: none; color: #fff; cursor: pointer;
+            transition: 0.2s; display: flex; align-items: center; justify-content: center;
+        }
+        .qty-btn:hover { background: var(--secondary); color: #000; }
+        .qty-val { width: 35px; text-align: center; font-weight: bold; font-size: 1rem; }
+
+        .del-btn {
+            background: transparent; border: none; color: #555;
+            font-size: 1.2rem; cursor: pointer; padding: 10px; transition: 0.3s;
+        }
+        .del-btn:hover { color: #ff4444; transform: rotate(90deg); }
+
+        /* Summary */
+        .summary-card {
+            background: linear-gradient(145deg, rgba(20,20,20,0.9), rgba(10,10,10,0.95));
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            height: fit-content;
+            position: sticky; top: 100px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+        
+        .sum-title { font-family: 'Outfit'; font-size: 1.5rem; margin-bottom: 25px; border-bottom: 1px solid #333; padding-bottom: 15px; }
+        .sum-row { display: flex; justify-content: space-between; margin-bottom: 15px; color: #ccc; font-size: 0.95rem; }
+        .sum-total { 
+            display: flex; justify-content: space-between; margin-top: 25px; 
+            padding-top: 20px; border-top: 1px dashed #444; 
+            font-size: 1.8rem; font-weight: bold; color: var(--secondary);
+            text-shadow: 0 0 15px rgba(33, 150, 243, 0.3);
+        }
+
+        .checkout-btn {
+            width: 100%; padding: 18px; margin-top: 30px;
+            background: linear-gradient(90deg, var(--primary), #ff4081);
+            color: #fff; border: none; border-radius: 50px;
+            font-size: 1.1rem; font-weight: bold; text-transform: uppercase; letter-spacing: 2px;
+            cursor: pointer; transition: 0.3s;
+            box-shadow: 0 10px 30px rgba(233, 30, 99, 0.3);
+            position: relative; overflow: hidden;
+        }
+        .checkout-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(233, 30, 99, 0.5);
+        }
+        .checkout-btn::after {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.5s;
+        }
+        .checkout-btn:hover::after { left: 100%; }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1; text-align: center; padding: 60px;
+            background: rgba(255,255,255,0.02); border-radius: 20px;
+            border: 2px dashed #333;
+        }
+        .empty-icon { font-size: 5rem; color: #222; margin-bottom: 20px; }
+
+        /* Modal */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+            z-index: 1000; display: none; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .modal.active { display: flex; opacity: 1; }
+        .modal-box {
+            background: #111; padding: 40px; border-radius: 20px;
+            width: 90%; max-width: 500px;
+            border: 1px solid #333;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            transform: scale(0.9); transition: transform 0.3s;
+        }
+        .modal.active .modal-box { transform: scale(1); }
+        
+        .inp-group { margin-bottom: 20px; }
+        .inp-group label { display: block; margin-bottom: 8px; color: #aaa; font-size: 0.9rem; }
+        .inp {
+            width: 100%; padding: 14px; background: #1a1a1a;
+            border: 1px solid #333; border-radius: 8px;
+            color: #fff; outline: none; transition: 0.3s;
+        }
+        .inp:focus { border-color: var(--secondary); background: #222; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; }
+            .summary-card { position: static; margin-top: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-animation"></div>
+
+    <header>
+        <a href="index.html" class="logo">HIPHOP <span>STORE</span></a>
+        <a href="index.html" class="back-link"><i class="fas fa-chevron-left"></i> เลือกซื้อสินค้าต่อ</a>
+    </header>
+
+    <div class="cart-header">
+        <h1>YOUR CART</h1>
+        <p>ตรวจสอบความถูกต้องก่อนชำระเงิน</p>
+    </div>
+
+    <div class="container">
+        <!-- Cart List -->
+        <div class="cart-list" id="cart-container">
+            <!-- JS will inject items -->
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-card" id="summary-section">
+            <div class="sum-title">ORDER SUMMARY</div>
+            <div class="sum-row">
+                <span>ยอดรวมสินค้า</span>
+                <span id="txt-subtotal">฿0</span>
+            </div>
+            <div class="sum-row">
+                <span>ค่าจัดส่ง</span>
+                <span style="color: #4CAF50;">ส่งฟรี EMS</span>
+            </div>
+            <div class="sum-total">
+                <span>ยอดสุทธิ</span>
+                <span id="txt-total">฿0</span>
+            </div>
+            <button onclick="openCheckout()" class="checkout-btn">
+                <i class="fas fa-money-bill-wave"></i> สั่งซื้อสินค้า
+            </button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkout-modal">
+        <div class="modal-box">
+            <h2 style="color: var(--primary); margin-bottom: 10px;">📦 ข้อมูลจัดส่ง</h2>
+            <p style="color: #666; margin-bottom: 25px; font-size: 0.9rem;">กรุณากรอกข้อมูลให้ครบถ้วนเพื่อการจัดส่งที่รวดเร็ว</p>
+            
+            <div class="inp-group">
+                <label>ชื่อ-นามสกุล</label>
+                <input type="text" id="c-name" class="inp" placeholder="ชื่อจริง นามสกุลจริง">
+            </div>
+            <div class="inp-group">
+                <label>เบอร์โทรศัพท์</label>
+                <input type="tel" id="c-phone" class="inp" placeholder="08x-xxx-xxxx">
+            </div>
+            <div class="inp-group">
+                <label>ที่อยู่จัดส่ง</label>
+                <textarea id="c-addr" class="inp" rows="3" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
+            </div>
+
+            <button onclick="confirmOrder()" class="checkout-btn" style="margin-top: 10px;">ยืนยันการสั่งซื้อ</button>
+            <button onclick="closeCheckout()" style="width: 100%; padding: 15px; background: transparent; border: none; color: #666; cursor: pointer; margin-top: 10px;">ยกเลิก</button>
+        </div>
+    </div>
+
+    <!-- Import Product Data for Image Lookup -->
+    <script src="default_products.js"></script>
+    
+    <script>
+        // 1. CONFIG & STATE
+        function getCartKey() {
+            const user = localStorage.getItem("currentUser");
+            return user ? `cart_${user}` : "cart_guest";
+        }
+
+        let cart = JSON.parse(localStorage.getItem(getCartKey())) || [];
+
+        // 2. RENDER CART
+        function renderCart() {
+            const container = document.getElementById('cart-container');
+            const summarySec = document.getElementById('summary-section');
+            container.innerHTML = '';
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-shopping-cart empty-icon"></i>
+                        <h2>ตะกร้าว่างเปล่า</h2>
+                        <p style="color: #666; margin-bottom: 20px;">คุณยังไม่ได้เลือกสินค้าโดนใจลงตะกร้าเลย</p>
+                        <a href="index.html" style="color: var(--secondary); text-decoration: none; font-weight: bold;">ไปช้อปปิ้งกันเถอะ!</a>
+                    </div>
+                `;
+                // ซ่อน Summary ถ้าไม่มีของ
+                summarySec.style.opacity = '0.5';
+                summarySec.style.pointerEvents = 'none';
+                updateSummary();
+                return;
+            }
+
+            summarySec.style.opacity = '1';
+            summarySec.style.pointerEvents = 'all';
+
+            cart.forEach((item, index) => {
+                // Image Fallback Logic
+                let img = item.image;
+                if (!img && typeof DEFAULT_PRODUCTS !== 'undefined') {
+                    const match = DEFAULT_PRODUCTS.find(p => p.name === item.name);
+                    if (match) img = match.image;
+                }
+                if (!img) img = 'https://via.placeholder.com/100/111/fff?text=No+Img';
+
+                // Render Item
+                container.innerHTML += `
+                    <div class="cart-item" style="animation-delay: ${index * 0.1}s">
+                        <img src="${img}" alt="${item.name}" class="item-img">
+                        <div class="item-info">
+                            <div class="item-name">${item.name}</div>
+                            <div class="item-meta">
+                                <span class="meta-tag">Size: ${item.size || 'F'}</span>
+                            </div>
+                            <div class="item-price">฿${item.price.toLocaleString()}</div>
+                        </div>
+                        <div class="qty-box">
+                            <button class="qty-btn" onclick="changeQty(${index}, -1)">-</button>
+                            <div class="qty-val">${item.qty}</div>
+                            <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
+                        </div>
+                        <button class="del-btn" onclick="removeItem(${index})"><i class="fas fa-times"></i></button>
+                    </div>
+                `;
+            });
+
+            updateSummary();
+        }
+
+        // 3. ACTIONS
+        function changeQty(idx, delta) {
+            cart[idx].qty += delta;
+            if (cart[idx].qty < 1) cart[idx].qty = 1;
+            saveAndRender();
+        }
+
+        function removeItem(idx) {
+            if (confirm('ยืนยันลบสินค้านี้?')) {
+                cart.splice(idx, 1);
+                saveAndRender();
+            }
+        }
+
+        function saveAndRender() {
+            localStorage.setItem(getCartKey(), JSON.stringify(cart));
+            renderCart();
+        }
+
+        function updateSummary() {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            document.getElementById('txt-subtotal').innerText = '฿' + total.toLocaleString();
+            document.getElementById('txt-total').innerText = '฿' + total.toLocaleString();
+        }
+
+        // 4. CHECKOUT
+        function openCheckout() {
+            if (cart.length === 0) return alert('ไม่มีสินค้าในตะกร้า');
+            document.getElementById('checkout-modal').classList.add('active');
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkout-modal').classList.remove('active');
+        }
+
+        function confirmOrder() {
+            const name = document.getElementById('c-name').value;
+            const phone = document.getElementById('c-phone').value;
+            const addr = document.getElementById('c-addr').value;
+
+            if (!name || !phone || !addr) return alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+
+            // Construct Order Object
+            const newOrder = {
+                id: 'ORD-' + Date.now().toString().slice(-6),
+                customer: name,
+                phone: phone,
+                address: addr,
+                items: cart,
+                total: cart.reduce((sum, i) => sum + (i.price * i.qty), 0),
+                status: 'pending', // รอตรวจสอบ
+                date: new Date().toLocaleString()
+            };
+
+            // Save to 'shopOrders' (standard) AND 'orders' (legacy) for compatibility
+            const shopOrders = JSON.parse(localStorage.getItem('shopOrders')) || [];
+            shopOrders.push(newOrder);
+            localStorage.setItem('shopOrders', JSON.stringify(shopOrders));
+
+            const legacyOrders = JSON.parse(localStorage.getItem('orders')) || [];
+            legacyOrders.push(newOrder);
+            localStorage.setItem('orders', JSON.stringify(legacyOrders));
+
+            // Clear Cart
+            cart = [];
+            saveAndRender();
+            closeCheckout();
+
+            // Success UI
+            alert(`🎉 สั่งซื้อสำเร็จ!\nรหัสออเดอร์: ${newOrder.id}\nทางร้านจะรีบจัดส่งให้เร็วที่สุดครับ`);
+            window.location.href = 'index.html';
+        }
+
+        // Init
+        renderCart();
+    </script>
+</body>
+</html>

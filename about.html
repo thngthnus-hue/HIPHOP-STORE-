@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ผู้จัดทำ - Hip Hop Store</title>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&family=Outfit:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #050505;
+            color: #fff;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* พื้นหลังเคลื่อนไหว (เหมือนหน้า Index) */
+        .bg-animation {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            background-image: 
+                linear-gradient(rgba(5, 5, 5, 0.95), rgba(5, 5, 5, 0.95)),
+                linear-gradient(90deg, rgba(233, 30, 99, 0.1) 1px, transparent 1px),
+                linear-gradient(rgba(33, 150, 243, 0.1) 1px, transparent 1px);
+            background-size: 100% 100%, 50px 50px, 50px 50px;
+            animation: moveGrid 20s linear infinite;
+        }
+        @keyframes moveGrid {
+            0% { background-position: 0 0, 0 0, 0 0; }
+            100% { background-position: 0 0, 0 50px, 0 50px; }
+        }
+
+        /* Header */
+        header {
+            padding: 20px 40px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo { font-family: 'Outfit'; font-size: 1.5rem; color: #fff; text-decoration: none; }
+        .logo span { color: #e91e63; text-shadow: 0 0 10px #e91e63; }
+
+        /* Navbar Styles (สำหรับ script.js ใช้งาน) */
+        nav { display: flex; gap: 20px; align-items: center; }
+        nav a {
+            color: #aaa; text-decoration: none; font-weight: 500; font-size: 0.95rem;
+            transition: 0.3s; position: relative;
+        }
+        nav a:hover, nav a.active { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+        nav a.active { color: #e91e63; font-weight: bold; }
+        
+        .cart-icon-container { position: relative; }
+        .cart-badge {
+            position: absolute; top: -8px; right: -8px;
+            background: #e91e63; color: white;
+            font-size: 0.7rem; font-weight: bold;
+            padding: 2px 6px; border-radius: 50%;
+            box-shadow: 0 0 10px #e91e63;
+        }
+
+        /* Content Container */
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .title-box h1 { font-family: 'Outfit'; font-size: 3.5rem; margin: 0; text-transform: uppercase; }
+        .title-box h1 span { color: #e91e63; }
+        .title-box p { color: #aaa; font-size: 1.2rem; margin-top: 10px; }
+
+        .team-grid {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 40px;
+            margin-top: 50px;
+        }
+
+        /* Profile Card */
+        .profile-card {
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 300px;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .profile-card:hover {
+            transform: translateY(-15px);
+            border-color: #2196F3;
+            box-shadow: 0 15px 40px rgba(33, 150, 243, 0.2);
+        }
+
+        .profile-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+            background: linear-gradient(90deg, #e91e63, #2196F3);
+        }
+
+        .img-box {
+            width: 140px; height: 140px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+        
+        .profile-img {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #333;
+            transition: 0.4s;
+        }
+        
+        .profile-card:hover .profile-img {
+            border-color: #e91e63;
+            box-shadow: 0 0 20px rgba(233, 30, 99, 0.5);
+        }
+
+        .name { font-size: 1.5rem; font-weight: bold; margin-bottom: 5px; color: #fff; }
+        .role { color: #e91e63; font-weight: bold; margin-bottom: 20px; font-family: 'Outfit'; letter-spacing: 1px; }
+        .desc { color: #bbb; font-size: 0.95rem; line-height: 1.6; margin-bottom: 25px; }
+
+        .social-links { display: flex; justify-content: center; gap: 15px; }
+        .social-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(255,255,255,0.05); color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; transition: 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .social-btn:hover { background: #fff; color: #000; transform: scale(1.1); }
+
+        footer { text-align: center; padding: 30px; color: #555; border-top: 1px solid rgba(255,255,255,0.05); margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-animation"></div>
+
+    <header>
+        <a href="index.html" class="logo">HIPHOP <span>STORE</span></a>
+        <!-- Navbar เปล่าๆ รอให้ script.js มาเติม -->
+        <nav id="navbar"></nav>
+    </header>
+
+    <div class="container">
+        <div class="title-box">
+            <h1>OUR <span>TEAM</span></h1>
+            <p>ผู้พัฒนาเว็บไซต์ร้านค้าออนไลน์</p>
+        </div>
+
+        <div class="team-grid">
+            <!-- คนที่ 1 -->
+            <div class="profile-card">
+                <div class="img-box">
+                    <img src="บีม.png" alt="Profile 1" class="profile-img">
+                </div>
+                <div class="name">ณัฏฐากร พุฒกลาง</div>
+                <div class="role">FULL STACK DEV</div>
+                <div class="desc">
+                    ดูแลระบบฐานข้อมูล การคำนวณราคา ระบบตะกร้าสินค้า และการเชื่อมต่อข้อมูลทั้งหมด
+                </div>
+                <div class="social-links">
+                    <a href="#" class="social-btn"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-btn"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+
+            <!-- คนที่ 2 -->
+            <div class="profile-card">
+                <div class="img-box">
+                    <img src="ป่องเป๋ง.jpg" alt="Profile 2" class="profile-img">
+                </div>
+                <div class="name">วัชรพล บุตรสำโรง</div>
+                <div class="role">UI/UX DESIGNER</div>
+                <div class="desc">
+                    ออกแบบหน้าตาเว็บไซต์ กราฟิกดีไซน์ เลือกโทนสี และจัดวางองค์ประกอบให้สวยงาม
+                </div>
+                <div class="social-links">
+                    <a href="#" class="social-btn"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-btn"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 Hip Hop Clothing Store Project.</p>
+    </footer>
+
+    <!-- เชื่อมต่อ Script เพื่อให้ Navbar ทำงาน -->
+    <script src="script.js"></script>
+</body>
+</html>

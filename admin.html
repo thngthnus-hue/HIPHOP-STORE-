@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบหลังบ้าน - Hip Hop Store</title>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js สำหรับกราฟ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&family=Outfit:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --primary: #e91e63; --secondary: #2196F3; --dark: #050505; --card: #141414; }
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: var(--dark); color: #fff;
+            margin: 0; display: flex; min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px; background: #0a0a0a; border-right: 1px solid #222;
+            padding: 20px; display: flex; flex-direction: column;
+            position: fixed; height: 100%;
+        }
+        .brand {
+            font-family: 'Outfit'; font-size: 1.5rem; color: #fff; margin-bottom: 40px;
+            text-align: center;
+        }
+        .brand span { color: var(--primary); }
+        
+        .menu-btn {
+            background: transparent; border: none; color: #888;
+            padding: 15px; text-align: left; font-size: 1rem; cursor: pointer;
+            border-radius: 8px; transition: 0.3s; margin-bottom: 5px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .menu-btn:hover, .menu-btn.active {
+            background: rgba(233, 30, 99, 0.1); color: var(--primary);
+        }
+        .menu-btn.logout { margin-top: auto; color: #ff4444; }
+        .menu-btn.logout:hover { background: rgba(255, 68, 68, 0.1); }
+
+        /* Main Content */
+        .main { flex: 1; padding: 30px; margin-left: 250px; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .view-store-btn {
+            text-decoration: none; color: #fff; border: 1px solid #333; background: #1a1a1a;
+            padding: 10px 20px; border-radius: 8px; font-size: 0.9rem; transition: 0.3s;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .view-store-btn:hover { background: #333; border-color: #555; }
+
+        /* Dashboard Cards & Graph */
+        .dashboard-row { display: flex; gap: 20px; margin-bottom: 30px; }
+        
+        /* Stats Cards */
+        .stats-col { flex: 1; display: flex; flex-direction: column; gap: 20px; }
+        .stat-card {
+            background: var(--card); padding: 25px; border-radius: 15px;
+            border: 1px solid #222; display: flex; align-items: center; gap: 20px;
+            position: relative; overflow: hidden;
+        }
+        .stat-card::after {
+            content: ''; position: absolute; right: -20px; bottom: -20px;
+            width: 80px; height: 80px; background: currentColor; opacity: 0.1; border-radius: 50%;
+        }
+        .stat-icon {
+            width: 50px; height: 50px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+        }
+        .stat-info h3 { margin: 0; font-size: 1.8rem; font-family: 'Outfit'; }
+        .stat-info p { margin: 0; color: #888; font-size: 0.9rem; }
+
+        /* Graph Card */
+        .graph-col { 
+            flex: 2; background: var(--card); border-radius: 15px; 
+            border: 1px solid #222; padding: 20px; height: 320px;
+        }
+
+        /* Content Sections */
+        .section { display: none; animation: fadeIn 0.3s; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+        /* Tables */
+        .table-container { background: var(--card); border-radius: 15px; border: 1px solid #222; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #222; }
+        th { background: #1a1a1a; color: #888; font-weight: normal; font-size: 0.9rem; }
+        td { font-size: 0.95rem; }
+        
+        .product-img-sm { width: 50px; height: 50px; border-radius: 5px; object-fit: cover; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; }
+        .badge-pending { background: rgba(255, 193, 7, 0.2); color: #ffc107; }
+        .badge-success { background: rgba(76, 175, 80, 0.2); color: #4caf50; }
+
+        /* Form */
+        .form-box {
+            background: var(--card); padding: 30px; border-radius: 15px;
+            border: 1px solid #222; max-width: 600px;
+        }
+        .inp-group { margin-bottom: 15px; }
+        .inp-group label { display: block; margin-bottom: 8px; color: #aaa; }
+        .inp {
+            width: 100%; padding: 12px; background: #0a0a0a;
+            border: 1px solid #333; color: #fff; border-radius: 8px; outline: none;
+        }
+        .inp:focus { border-color: var(--primary); }
+        .btn-submit {
+            background: var(--primary); color: #fff; border: none; padding: 12px 25px;
+            border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%;
+        }
+
+        /* Action Buttons */
+        .btn-icon { background: none; border: none; cursor: pointer; font-size: 1.1rem; margin-right: 10px; }
+        .btn-edit { color: #2196F3; }
+        .btn-del { color: #ff4444; }
+        .btn-check { color: #4caf50; }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">HIPHOP <span>ADMIN</span></div>
+        <button class="menu-btn active" onclick="showTab('dashboard')"><i class="fas fa-chart-line"></i> แดชบอร์ด & กราฟ</button>
+        <button class="menu-btn" onclick="showTab('products')"><i class="fas fa-tshirt"></i> จัดการสินค้า</button>
+        <button class="menu-btn" onclick="showTab('orders')"><i class="fas fa-shopping-bag"></i> รายการคำสั่งซื้อ</button>
+        <button class="menu-btn logout" onclick="adminLogout()"><i class="fas fa-sign-out-alt"></i> ออกจากระบบ</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="header">
+            <h2 id="page-title">แดชบอร์ดร้านค้า</h2>
+            <a href="index.html" class="view-store-btn"><i class="fas fa-chevron-left"></i> กลับไปหน้าร้านค้า</a>
+        </div>
+
+        <!-- 1. DASHBOARD TAB (GRAPH ADDED) -->
+        <div id="tab-dashboard" class="section active">
+            
+            <div class="dashboard-row">
+                <!-- Stats Column -->
+                <div class="stats-col">
+                    <div class="stat-card" style="color: #4caf50;">
+                        <div class="stat-icon" style="background: rgba(76, 175, 80, 0.2);"><i class="fas fa-wallet"></i></div>
+                        <div class="stat-info">
+                            <h3 id="stat-profit">฿0</h3>
+                            <p>กำไรสุทธิ (Est.)</p>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="color: #2196F3;">
+                        <div class="stat-icon" style="background: rgba(33, 150, 243, 0.2);"><i class="fas fa-dollar-sign"></i></div>
+                        <div class="stat-info">
+                            <h3 id="stat-sales">฿0</h3>
+                            <p>ยอดขายรวม</p>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="color: #e91e63;">
+                        <div class="stat-icon" style="background: rgba(233, 30, 99, 0.2);"><i class="fas fa-tags"></i></div>
+                        <div class="stat-info">
+                            <h3 id="stat-cost">฿0</h3>
+                            <p>ต้นทุน (ประมาณการ)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Graph Column -->
+                <div class="graph-col">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+
+            <h3>📦 คำสั่งซื้อล่าสุด</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>ลูกค้า</th>
+                            <th>ยอดเงิน</th>
+                            <th>สถานะ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboard-orders"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2. PRODUCTS TAB -->
+        <div id="tab-products" class="section">
+            <div style="display: flex; gap: 20px; align-items: start;">
+                <div class="form-box" style="width: 350px;">
+                    <h3 style="margin-top: 0;">เพิ่ม/แก้ไข สินค้า</h3>
+                    <input type="hidden" id="p-id">
+                    <div class="inp-group"><label>ชื่อสินค้า</label><input type="text" id="p-name" class="inp"></div>
+                    <div class="inp-group"><label>ราคา</label><input type="number" id="p-price" class="inp"></div>
+                    <div class="inp-group"><label>หมวดหมู่</label>
+                        <select id="p-cat" class="inp">
+                            <option value="shirt">เสื้อ</option>
+                            <option value="pants">กางเกง</option>
+                            <option value="hat">หมวก</option>
+                        </select>
+                    </div>
+                    <div class="inp-group"><label>รูปภาพ (URL)</label><input type="text" id="p-img" class="inp"></div>
+                    <button onclick="saveProduct()" class="btn-submit">บันทึก</button>
+                    <button onclick="resetForm()" style="width:100%;margin-top:10px;background:#333;color:#fff;border:none;padding:10px;cursor:pointer;border-radius:8px;">ล้างค่า</button>
+                </div>
+                <div class="table-container" style="flex: 1;">
+                    <table>
+                        <thead>
+                            <tr><th>รูป</th><th>ชื่อสินค้า</th><th>ราคา</th><th>จัดการ</th></tr>
+                        </thead>
+                        <tbody id="product-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. ORDERS TAB -->
+        <div id="tab-orders" class="section">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>ลูกค้า</th><th>ที่อยู่</th><th>สินค้า</th><th>ยอดรวม</th><th>สถานะ</th><th>จัดการ</th></tr>
+                    </thead>
+                    <tbody id="order-list"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script -->
+    <script src="default_products.js"></script>
+    <script>
+        // ADMIN LOGIC & CHART
+        
+        // 1. Check Auth
+        if(localStorage.getItem('isAdmin') !== 'true') window.location.href = 'admin_login.html';
+        function adminLogout() { localStorage.removeItem('isAdmin'); window.location.href = 'index.html'; }
+
+        // 2. Load Data
+        let products = JSON.parse(localStorage.getItem('products')) || (typeof DEFAULT_PRODUCTS !== 'undefined' ? DEFAULT_PRODUCTS : []);
+        let orders = JSON.parse(localStorage.getItem('shopOrders')) || JSON.parse(localStorage.getItem('orders')) || [];
+
+        // 3. Init
+        function init() {
+            renderDashboard();
+            renderProductTable();
+            renderOrderTable();
+        }
+
+        function showTab(tab) {
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.menu-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            
+            const titles = { dashboard: 'แดชบอร์ดร้านค้า', products: 'จัดการสินค้า', orders: 'รายการคำสั่งซื้อ' };
+            document.getElementById('page-title').innerText = titles[tab];
+        }
+
+        // 4. Render Dashboard & Graph
+        function renderDashboard() {
+            // คำนวณยอด
+            const totalSales = orders.reduce((sum, o) => sum + (o.status !== 'cancelled' ? o.total : 0), 0);
+            const totalCost = totalSales * 0.7; // สมมติทุน 70%
+            const totalProfit = totalSales - totalCost;
+
+            document.getElementById('stat-sales').innerText = '฿' + totalSales.toLocaleString();
+            document.getElementById('stat-cost').innerText = '฿' + totalCost.toLocaleString();
+            document.getElementById('stat-profit').innerText = '฿' + totalProfit.toLocaleString();
+
+            // Render Recent Orders
+            const tbody = document.getElementById('dashboard-orders');
+            tbody.innerHTML = '';
+            orders.slice().reverse().slice(0, 5).forEach(o => {
+                const badge = o.status === 'completed' ? 'badge-success' : 'badge-pending';
+                tbody.innerHTML += `<tr><td>${o.id}</td><td>${o.customer}</td><td>฿${o.total.toLocaleString()}</td><td><span class="badge ${badge}">${o.status}</span></td></tr>`;
+            });
+
+            // --- CHART.JS SETUP ---
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            // ทำลายกราฟเก่าถ้ามี (เพื่อรีเฟรช)
+            if(window.myChart) window.myChart.destroy();
+
+            window.myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['ยอดขาย', 'ต้นทุน', 'กำไร'],
+                    datasets: [{
+                        label: 'สรุปยอดเงิน (บาท)',
+                        data: [totalSales, totalCost, totalProfit],
+                        backgroundColor: [
+                            'rgba(33, 150, 243, 0.5)',
+                            'rgba(233, 30, 99, 0.5)',
+                            'rgba(76, 175, 80, 0.5)'
+                        ],
+                        borderColor: [
+                            'rgba(33, 150, 243, 1)',
+                            'rgba(233, 30, 99, 1)',
+                            'rgba(76, 175, 80, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#333' }, ticks: { color: '#aaa' } },
+                        x: { grid: { display: false }, ticks: { color: '#fff' } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        title: { display: true, text: 'ภาพรวมสถานะการเงิน', color: '#fff', font: { size: 16 } }
+                    }
+                }
+            });
+        }
+
+        // 5. Products Logic
+        function renderProductTable() {
+            const tbody = document.getElementById('product-list');
+            tbody.innerHTML = '';
+            products.forEach((p, i) => {
+                tbody.innerHTML += `<tr><td><img src="${p.image}" class="product-img-sm"></td><td>${p.name}</td><td>฿${p.price}</td><td><button class="btn-icon btn-edit" onclick="editProduct(${i})"><i class="fas fa-edit"></i></button><button class="btn-icon btn-del" onclick="delProduct(${i})"><i class="fas fa-trash"></i></button></td></tr>`;
+            });
+        }
+        function saveProduct() {
+            const id = document.getElementById('p-id').value;
+            const name = document.getElementById('p-name').value;
+            const price = document.getElementById('p-price').value;
+            const img = document.getElementById('p-img').value;
+            const cat = document.getElementById('p-cat').value;
+
+            if(!name || !price) return alert('กรอกข้อมูลให้ครบ');
+            if(id !== '') products[id] = { ...products[id], name, price, image: img, category: cat };
+            else products.push({ id: Date.now(), name, price, image: img, category: cat });
+
+            localStorage.setItem('products', JSON.stringify(products));
+            resetForm(); renderProductTable();
+        }
+        function editProduct(i) {
+            const p = products[i];
+            document.getElementById('p-id').value = i;
+            document.getElementById('p-name').value = p.name;
+            document.getElementById('p-price').value = p.price;
+            document.getElementById('p-img').value = p.image;
+        }
+        function delProduct(i) {
+            if(confirm('ลบ?')) { products.splice(i, 1); localStorage.setItem('products', JSON.stringify(products)); renderProductTable(); }
+        }
+        function resetForm() {
+             document.getElementById('p-id').value = ''; document.getElementById('p-name').value = '';
+             document.getElementById('p-price').value = ''; document.getElementById('p-img').value = '';
+        }
+
+        // 6. Orders Logic
+        function renderOrderTable() {
+            const tbody = document.getElementById('order-list');
+            tbody.innerHTML = '';
+            orders.slice().reverse().forEach((o, i) => {
+                const realIndex = orders.length - 1 - i;
+                const badge = o.status === 'completed' ? 'badge-success' : 'badge-pending';
+                const items = o.items.map(x => `${x.name} x${x.qty}`).join('<br>');
+                const action = o.status === 'pending' ? `<button class="btn-icon btn-check" onclick="completeOrder(${realIndex})"><i class="fas fa-check"></i></button>` : '';
+                tbody.innerHTML += `<tr><td>${o.id}</td><td>${o.customer}<br><small>${o.phone}</small></td><td><small>${o.address}</small></td><td><small>${items}</small></td><td>฿${o.total}</td><td><span class="badge ${badge}">${o.status}</span></td><td>${action}<button class="btn-icon btn-del" onclick="delOrder(${realIndex})"><i class="fas fa-trash"></i></button></td></tr>`;
+            });
+        }
+        function completeOrder(i) {
+            if(confirm('ส่งของแล้ว?')) {
+                orders[i].status = 'completed';
+                saveOrders(); renderOrderTable(); renderDashboard();
+            }
+        }
+        function delOrder(i) {
+            if(confirm('ลบ?')) {
+                orders.splice(i, 1);
+                saveOrders(); renderOrderTable(); renderDashboard();
+            }
+        }
+        function saveOrders() {
+            localStorage.setItem('shopOrders', JSON.stringify(orders));
+            localStorage.setItem('orders', JSON.stringify(orders));
+        }
+
+        init();
+    </script>
+</body>
+</html>

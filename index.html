@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIPHOP STORE - Streetwear Collection</title>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&family=Outfit:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* ===== PAGE SPECIFIC STYLES ===== */
+        :root {
+            --primary: #e91e63;
+            --secondary: #2196F3;
+            --bg-dark: #050505;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--bg-dark);
+            color: #fff;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            background-image: 
+                linear-gradient(rgba(5, 5, 5, 0.9), rgba(5, 5, 5, 0.9)),
+                linear-gradient(90deg, rgba(233, 30, 99, 0.1) 1px, transparent 1px),
+                linear-gradient(rgba(33, 150, 243, 0.1) 1px, transparent 1px);
+            background-size: 100% 100%, 60px 60px, 60px 60px;
+            animation: moveGrid 15s linear infinite;
+        }
+        @keyframes moveGrid {
+            0% { background-position: 0 0, 0 0, 0 0; }
+            100% { background-position: 0 0, 0 60px, 0 60px; }
+        }
+
+        /* Navbar */
+        header {
+            padding: 20px 40px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo { font-family: 'Outfit'; font-size: 1.8rem; color: #fff; text-decoration: none; text-transform: uppercase; letter-spacing: 2px; }
+        .logo span { color: var(--primary); text-shadow: 0 0 15px var(--primary); }
+
+        nav { display: flex; gap: 20px; align-items: center; }
+        nav a {
+            color: #aaa; text-decoration: none; font-weight: 500; font-size: 0.95rem;
+            transition: 0.3s; position: relative;
+        }
+        nav a:hover, nav a.active { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+        
+        .cart-icon-container { position: relative; }
+        .cart-badge {
+            position: absolute; top: -8px; right: -8px;
+            background: var(--primary); color: white;
+            font-size: 0.7rem; font-weight: bold;
+            padding: 2px 6px; border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 80vh;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: ''; position: absolute;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(233,30,99,0.2) 0%, transparent 70%);
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+            z-index: -1; animation: pulseGlow 5s infinite alternate;
+        }
+        @keyframes pulseGlow {
+            0% { opacity: 0.5; transform: translate(-50%, -50%) scale(0.8); }
+            100% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        .hero h1 {
+            font-family: 'Outfit'; font-size: 5rem; line-height: 1;
+            margin: 0; text-transform: uppercase;
+            background: linear-gradient(to right, #fff, #ccc);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero h1 span {
+            display: block; font-size: 6rem;
+            color: transparent; -webkit-text-stroke: 2px var(--secondary);
+            text-shadow: 0 0 20px rgba(33, 150, 243, 0.5);
+        }
+        
+        .hero p { color: #aaa; font-size: 1.2rem; max-width: 600px; margin: 20px 0 40px; }
+        
+        .cta-btn {
+            padding: 15px 40px;
+            background: var(--primary);
+            color: #fff; text-decoration: none;
+            font-size: 1.2rem; font-weight: bold; text-transform: uppercase;
+            border-radius: 50px; border: none; cursor: pointer;
+            box-shadow: 0 0 20px rgba(233, 30, 99, 0.4);
+            transition: 0.3s;
+        }
+        .cta-btn:hover {
+            background: #fff; color: var(--primary);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.6);
+            transform: translateY(-5px);
+        }
+
+        /* Filter Section */
+        .filter-container {
+            display: flex; justify-content: center; gap: 15px; margin: 40px 0;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            color: #aaa; padding: 10px 25px; border-radius: 30px;
+            cursor: pointer; transition: 0.3s; font-family: 'Kanit';
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary); color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        /* Product Grid */
+        #products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px; padding: 20px 5%;
+            max-width: 1400px; margin: 0 auto;
+        }
+
+        /* Product Card */
+        .product {
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px; overflow: hidden;
+            transition: 0.4s; position: relative; cursor: pointer;
+            animation: fadeInUp 0.5s ease backwards;
+        }
+        .product:hover {
+            transform: translateY(-10px);
+            border-color: var(--secondary);
+            box-shadow: 0 10px 30px rgba(33, 150, 243, 0.2);
+        }
+        .product img {
+            width: 100%; height: 300px; object-fit: cover;
+            transition: 0.5s;
+        }
+        .product:hover img { transform: scale(1.05); }
+        .product-info { padding: 20px; }
+        .product-info h3 { margin: 0 0 10px; font-size: 1.1rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .product-info p { margin: 0; color: var(--primary); font-weight: bold; font-size: 1.2rem; }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(5px);
+            z-index: 1000; display: none; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        
+        .modal-content {
+            background: #151515; width: 90%; max-width: 900px;
+            display: flex; border-radius: 20px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 0 50px rgba(233,30,99,0.2);
+            transform: scale(0.9); transition: 0.3s;
+        }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        
+        .modal-img-box { width: 50%; background: #000; }
+        .modal-img-box img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .modal-details { width: 50%; padding: 40px; display: flex; flex-direction: column; justify-content: center; }
+        .modal-title { font-family: 'Outfit'; font-size: 2rem; margin-bottom: 10px; line-height: 1.2; }
+        .modal-price { font-size: 2rem; color: var(--primary); font-weight: bold; margin-bottom: 20px; }
+        .modal-desc { color: #aaa; margin-bottom: 30px; line-height: 1.6; font-size: 0.95rem; }
+        
+        .modal-select {
+            width: 100%; padding: 12px; background: #222; border: 1px solid #333;
+            color: #fff; border-radius: 8px; margin-bottom: 5px; outline: none;
+        }
+        
+        /* Flex group for pants */
+        .flex-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        .flex-group > div { flex: 1; }
+
+        .modal-btn {
+            padding: 15px; background: var(--secondary); color: #000;
+            border: none; border-radius: 8px; font-weight: bold; font-size: 1.1rem;
+            cursor: pointer; transition: 0.3s; width: 100%; margin-top: 20px;
+        }
+        .modal-btn:hover { background: #fff; box-shadow: 0 0 20px rgba(255,255,255,0.5); }
+        .modal-close {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(0,0,0,0.5); color: #fff; width: 35px; height: 35px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 10;
+        }
+
+        .opt-label {
+            color: #aaa; font-size: 0.9rem; margin-bottom: 5px; display: block;
+        }
+
+        /* Hide options by default, show via JS */
+        .opt-group { display: none; margin-bottom: 15px; }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            .hero h1 span { font-size: 3.5rem; }
+            .modal-content { flex-direction: column; height: 90vh; overflow-y: auto; }
+            .modal-img-box, .modal-details { width: 100%; }
+            .modal-img-box { height: 300px; flex-shrink: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animated Background -->
+    <div class="bg-animation"></div>
+
+    <!-- Header -->
+    <header>
+        <a href="index.html" class="logo">HIPHOP <span>STORE</span></a>
+        <nav id="navbar">
+            <!-- JS will populate menu -->
+            <a href="index.html" class="active">หน้าแรก</a>
+            <a href="about.html">ผู้จัดทำ</a>
+            <a href="cart.html" class="cart-icon-container">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-badge" id="nav-cart-count">0</span>
+            </a>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Urban Style<br><span>STREETWEAR</span></h1>
+        <p>ค้นพบสไตล์ที่เป็นตัวคุณ กับคอลเลคชั่นเสื้อผ้า Hip Hop ระดับพรีเมียม ดีไซน์โดดเด่น ไม่ซ้ำใคร พร้อมส่งตรงถึงหน้าบ้านคุณ</p>
+        <button onclick="document.getElementById('products').scrollIntoView({behavior: 'smooth'})" class="cta-btn">
+            เลือกซื้อสินค้า <i class="fas fa-arrow-down"></i>
+        </button>
+    </section>
+
+    <!-- Filter Buttons -->
+    <div class="filter-container">
+        <button class="filter-btn active" onclick="filterProducts('all')">ทั้งหมด</button>
+        <button class="filter-btn" onclick="filterProducts('shirt')">เสื้อ</button>
+        <button class="filter-btn" onclick="filterProducts('pants')">กางเกง</button>
+        <button class="filter-btn" onclick="filterProducts('hat')">หมวก</button>
+    </div>
+
+    <!-- Products Grid -->
+    <section id="products">
+        <!-- Products will be loaded by script.js -->
+    </section>
+
+    <!-- Product Modal (Popup) -->
+    <div class="modal-overlay" id="productModal" onclick="closeModal(event)">
+        <div class="modal-content">
+            <div class="modal-close" onclick="closeModal(event)">×</div>
+            
+            <div class="modal-img-box">
+                <img src="" alt="Product" id="modalImg">
+            </div>
+            
+            <div class="modal-details">
+                <h2 class="modal-title" id="modalTitle">Product Name</h2>
+                <p class="modal-price" id="modalPrice">฿0</p>
+                <p class="modal-desc">
+                    สินค้าคุณภาพสูง เนื้อผ้าและวัสดุเกรด Premium คัดสรรมาอย่างดี 
+                    ใส่สบาย ทนทาน และดีไซน์ที่เป็นเอกลักษณ์
+                </p>
+                
+                <!-- ตัวเลือกสำหรับ เสื้อ (Shirt) -->
+                <div id="opt-shirt" class="opt-group">
+                    <label class="opt-label">เลือกไซส์ (Size)</label>
+                    <select id="size-shirt" class="modal-select">
+                        <option value="S">S</option>
+                        <option value="M">M</option>
+                        <option value="L">L</option>
+                        <option value="XL">XL</option>
+                        <option value="XXL">XXL</option>
+                    </select>
+                </div>
+
+                <!-- ตัวเลือกสำหรับ กางเกง (Pants) -->
+                <div id="opt-pants" class="opt-group">
+                    <div class="flex-group">
+                        <div>
+                            <label class="opt-label">เอว (Waist)</label>
+                            <select id="size-pants-waist" class="modal-select">
+                                <option value="28">28</option>
+                                <option value="30">30</option>
+                                <option value="32">32</option>
+                                <option value="34">34</option>
+                                <option value="36">36</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="opt-label">ความยาว (Length)</label>
+                            <select id="size-pants-length" class="modal-select">
+                                <option value="30">30</option>
+                                <option value="32">32</option>
+                                <option value="34">34</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ตัวเลือกสำหรับ หมวก (Hat) -->
+                <div id="opt-hat" class="opt-group">
+                    <label class="opt-label">เลือกสี (Color)</label>
+                    <select id="size-hat-color" class="modal-select">
+                        <option value="Black">สีดำ (Black)</option>
+                        <option value="White">สีขาว (White)</option>
+                        <option value="Red">สีแดง (Red)</option>
+                        <option value="Blue">สีน้ำเงิน (Blue)</option>
+                    </select>
+                </div>
+
+                <!-- จำนวน -->
+                <div>
+                    <label class="opt-label">จำนวน (Quantity)</label>
+                    <input type="number" class="modal-select" id="modalQty" value="1" min="1">
+                </div>
+
+                <button class="modal-btn" onclick="addToCartFromModal()">
+                    <i class="fas fa-cart-plus"></i> เพิ่มลงตะกร้า
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 40px; margin-top: 50px; border-top: 1px solid rgba(255,255,255,0.1); color: #666;">
+        <p>&copy; 2024 Hip Hop Clothing Store. All Rights Reserved.</p>
+        <p style="font-size: 0.8rem; margin-top: 10px;">Designed for Education Purpose</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="default_products.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            function getCartKey() {
+                const user = localStorage.getItem("currentUser");
+                return user ? `cart_${user}` : "cart_guest";
+            }
+            const cart = JSON.parse(localStorage.getItem(getCartKey())) || [];
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            const badge = document.getElementById('nav-cart-count');
+            if(badge) badge.innerText = count;
+        });
+    </script>
+</body>
+</html>
